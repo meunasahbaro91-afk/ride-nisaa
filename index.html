@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NisaRide Elite - Ultimate Edition</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --secondary: #059669;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --accent: #f59e0b;
+        }
+
+        body.dark-mode {
+            --light: #020617;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            background: #020617;
+        }
+
+        body.dark-mode iframe {
+            filter: invert(90%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body {
+            margin: 0; font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #cbd5e1; display: flex; justify-content: center; 
+            min-height: 100vh; color: var(--text-main); overflow-x: hidden;
+        }
+
+        .app {
+            max-width: 600px; width: 100%; background: var(--light);
+            position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 110px;
+        }
+
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 3000; color: white;
+        }
+        .fade-out { opacity: 0; visibility: hidden; }
+
+        .scooter-anim { animation: drive 2s infinite ease-in-out; }
+        @keyframes drive { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+
+        #pin_modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .pin-card {
+            background: var(--card-bg); width: 85%; max-width: 350px;
+            padding: 30px; border-radius: 30px; text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .pin-dots { display: flex; justify-content: center; gap: 15px; margin: 25px 0; }
+        .dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--primary); }
+        .dot.active { background: var(--primary); transform: scale(1.2); }
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .num-btn { 
+            background: var(--light); padding: 20px; border-radius: 15px; 
+            font-weight: bold; cursor: pointer; font-size: 18px; color: var(--text-main);
+        }
+
+        #toast {
+            position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: white; padding: 12px 25px; border-radius: 50px;
+            font-size: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 5000; display: none; animation: slideUp 0.3s ease;
+        }
+
+        .header-main { padding: 40px 30px 10px; display: flex; justify-content: space-between; align-items: center; }
+        .user-profile { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .avatar-container { position: relative; }
+        .avatar-img {
+            width: 65px; height: 65px; border-radius: 22px; object-fit: cover;
+            border: 3px solid var(--primary); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+        .verified-badge { position: absolute; bottom: -5px; right: -5px; background: #3b82f6; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; }
+        .theme-btn { background: var(--card-bg); border: 1px solid #e2e8f0; padding: 10px 15px; border-radius: 20px; cursor: pointer; color: var(--text-main); font-weight: bold; }
+
+        .wallet-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            margin: 20px 30px 30px; padding: 30px; border-radius: 30px;
+            color: white; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden;
+        }
+
+        .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 0 30px 30px; }
+        .service-item { text-align: center; cursor: pointer; }
+        .icon-box {
+            background: var(--card-bg); height: 75px; width: 75px; margin: 0 auto 10px;
+            border-radius: 22px; display: flex; align-items: center; justify-content: center;
+            font-size: 35px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .scroll-container { display: flex; gap: 15px; overflow-x: auto; padding: 10px 30px 25px; scrollbar-width: none; }
+        .item-card { 
+            min-width: 160px; background: var(--card-bg); border-radius: 25px; 
+            overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.06); text-align: center; padding-bottom: 15px;
+        }
+        .item-icon { width: 100%; height: 110px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 45px; }
+        .order-btn-sm { background: var(--primary); color: white; border: none; padding: 5px 15px; border-radius: 10px; font-size: 11px; font-weight: bold; margin-top: 8px; cursor: pointer; }
+
+        .card { background: var(--card-bg); margin: 0 30px 20px; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+        input, select {
+            width: 100%; padding: 18px; margin-bottom: 15px; border-radius: 15px;
+            border: 1px solid #e2e8f0; background: var(--light); color: var(--text-main); font-size: 16px;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white; border: none; width: 100%; padding: 22px;
+            border-radius: 20px; font-size: 18px; font-weight: bold; cursor: pointer;
+        }
+
+        .map-view { 
+            background: #e2e8f0; height: 180px; border-radius: 20px; margin-bottom: 20px; 
+            overflow: hidden; border: 2px solid #cbd5e1;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 540px; background: #1e293b; height: 80px; border-radius: 30px;
+            display: flex; justify-content: space-around; align-items: center; z-index: 2000;
+        }
+        .nav-item { color: #94a3b8; cursor: pointer; text-align: center; font-size: 24px; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); }
+        .nav-item div { font-size: 10px; font-weight: bold; margin-top: 5px; }
+
+        .hidden { display: none; }
+        .wa-glow { background: #25D366; color: white; padding: 20px; border-radius: 20px; text-align: center; font-weight: bold; text-decoration: none; display: block; margin: 20px 30px; animation: glow 2s infinite; }
+        @keyframes glow { 0% { transform: scale(1); } 50% { transform: scale(1.02); box-shadow: 0 0 20px rgba(37, 211, 102, 0.7); } 100% { transform: scale(1); } }
+        @keyframes slideUp { from { bottom: 80px; opacity: 0; } to { bottom: 110px; opacity: 1; } }
+        .stars { color: var(--accent); font-size: 20px; margin: 10px 0; }
+    </style>
+</head>
+<body id="body">
+
+    <div id="splash">
+        <h1 class="scooter-anim" style="font-size: 80px; margin: 0;">🛵</h1>
+        <h2 style="letter-spacing: 5px;">NISARIDE</h2>
+        <p>Premium Mobility Solutions</p>
+    </div>
+
+    <div id="toast">Notifikasi</div>
+
+    <div id="pin_modal">
+        <div class="pin-card">
+            <h3 id="pin_title">Konfirmasi PIN</h3>
+            <p id="pin_msg" style="color: var(--text-sub); font-size: 14px;">Masukkan PIN NisaPay Anda</p>
+            <div class="pin-dots" id="pin-dots">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+            <div class="numpad">
+                <div class="num-btn" onclick="inputPin(1)">1</div><div class="num-btn" onclick="inputPin(2)">2</div><div class="num-btn" onclick="inputPin(3)">3</div>
+                <div class="num-btn" onclick="inputPin(4)">4</div><div class="num-btn" onclick="inputPin(5)">5</div><div class="num-btn" onclick="inputPin(6)">6</div>
+                <div class="num-btn" onclick="inputPin(7)">7</div><div class="num-btn" onclick="inputPin(8)">8</div><div class="num-btn" onclick="inputPin(9)">9</div>
+                <div class="num-btn" style="color:#ef4444" onclick="clearPin()">C</div><div class="num-btn" onclick="inputPin(0)">0</div><div class="num-btn" onclick="closePinModal()">✖</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app">
+        <marquee style="background: #f1f5f9; padding: 8px; font-size: 12px; color: var(--secondary); font-weight: bold; border-bottom: 1px solid #e2e8f0;">
+            🔥 FLASH SALE: Diskon 70% NisaRide (NISAPINTAR) • Promo NisaFood Gratis Ongkir sd 5km!
+        </marquee>
+
+        <div class="header-main">
+            <div class="user-profile" onclick="navTo('page_profile')">
+                <div class="avatar-container">
+                    <img src="profil1.jpeg" alt="Nisa" class="avatar-img">
+                    <div class="verified-badge">✓</div>
+                </div>
+                <div>
+                    <small style="color: var(--text-sub)">Halo, NisaPay Member</small>
+                    <div style="font-size: 20px; font-weight: 900;">Nisa Widia</div>
+                </div>
+            </div>
+            <button class="theme-btn" onclick="toggleTheme()">🌙 Mode</button>
+        </div>
+
+        <div id="page_home">
+            <div class="wallet-card">
+                <div>
+                    <small style="opacity: 0.8;">NisaPay Balance</small>
+                    <div id="display_balance" style="font-size: 30px; font-weight: 900; margin-top: 5px;">Rp 0</div>
+                    <small style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 5px; font-size: 10px;">⭐ 1.250 Poin</small>
+                </div>
+                <div onclick="navTo('page_topup')" style="background: var(--primary); padding: 12px 25px; border-radius: 18px; font-weight: bold; cursor:pointer; z-index: 2;">+ Top Up</div>
+            </div>
+
+            <div class="service-grid">
+                <div class="service-item" onclick="pilihLayanan('NisaRide')"><div class="icon-box">🛵</div><span>Ride</span></div>
+                <div class="service-item" onclick="pilihLayanan('NisaFood')"><div class="icon-box">🍔</div><span>Food</span></div>
+                <div class="service-item" onclick="pilihLayanan('NisaSend')"><div class="icon-box">📦</div><span>Send</span></div>
+                <div class="service-item" onclick="navTo('page_pulsa')"><div class="icon-box">⚡</div><span>Pulsa</span></div>
+            </div>
+
+            <div class="card" onclick="pakaiPromo('NISAPINTAR')" style="background: linear-gradient(45deg, #059669, #10b981); color: white; cursor: pointer; position: relative; overflow: hidden;">
+                <div style="position: relative; z-index: 2;">
+                    <h3 style="margin: 0;">Promo Kampus 70%</h3>
+                    <p style="font-size: 13px; margin: 5px 0 10px;">Klik untuk pakai kode <b>NISAPINTAR</b></p>
+                    <small style="background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 10px; font-weight: bold;">Gunakan Sekarang ✨</small>
+                </div>
+                <div style="position: absolute; right: -20px; bottom: -20px; font-size: 100px; opacity: 0.2;">🎓</div>
+            </div>
+
+            <div style="padding: 10px 30px 5px; font-weight: 800; font-size: 18px;">Lagi Hits di NisaFood</div>
+            <div class="scroll-container">
+                <div class="item-card"><div class="item-icon">🍔</div><b>Burger King</b><br><small>Rp 35.000</small><br><button class="order-btn-sm" onclick="pesanMakan('Burger King', 35000)">Pesan</button></div>
+                <div class="item-card"><div class="item-icon">🍕</div><b>Pizza Hut</b><br><small>Rp 65.000</small><br><button class="order-btn-sm" onclick="pesanMakan('Pizza Hut', 65000)">Pesan</button></div>
+                <div class="item-card"><div class="item-icon">🍱</div><b>Sushi Nisa</b><br><small>Rp 40.000</small><br><button class="order-btn-sm" onclick="pesanMakan('Sushi Nisa', 40000)">Pesan</button></div>
+                <div class="item-card"><div class="item-icon">🍦</div><b>Mixue Nisa</b><br><small>Rp 15.000</small><br><button class="order-btn-sm" onclick="pesanMakan('Mixue Nisa', 15000)">Pesan</button></div>
+            </div>
+            
+            <a href="https://wa.me/6283180635347" class="wa-glow" style="margin-bottom: 10px;">💬 Chat Nisa Widiatul Uhya</a>
+            <a href="https://wa.me/6281267112615" class="wa-glow" style="margin-top: 0;">💬 Chat Khairunnisa</a>
+            <div style="padding-bottom: 20px;"></div>
+        </div>
+
+        <div id="page_pulsa" class="hidden" style="padding: 0 30px;">
+            <div class="card">
+                <h3 style="text-align:center;">Beli Pulsa</h3>
+                <input type="number" id="nomor_hp" placeholder="Nomor HP (08xxx)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="theme-btn" onclick="beliSesuatu('Pulsa 5rb', 7000, 'nomor_hp')">5rb<br><small>Rp 7.000</small></button>
+                    <button class="theme-btn" onclick="beliSesuatu('Pulsa 10rb', 12000, 'nomor_hp')">10rb<br><small>Rp 12.000</small></button>
+                    <button class="theme-btn" onclick="beliSesuatu('Pulsa 20rb', 22000, 'nomor_hp')">20rb<br><small>Rp 22.000</small></button>
+                    <button class="theme-btn" onclick="beliSesuatu('Pulsa 50rb', 51000, 'nomor_hp')">50rb<br><small>Rp 51.000</small></button>
+                </div>
+                <button onclick="navTo('page_home')" style="width:100%; border:none; background:none; color:var(--text-sub); margin-top:20px; cursor:pointer;">Kembali</button>
+            </div>
+        </div>
+
+        <div id="page_topup" class="hidden">
+            <div class="card">
+                <h3 style="text-align:center;">Top Up Saldo</h3>
+                <input type="number" id="input_nominal" placeholder="Nominal Isi">
+                <button class="btn-primary" onclick="prosesTopUp()">ISI SALDO</button>
+            </div>
+        </div>
+
+        <div id="page_order" class="hidden">
+            <div class="card">
+                <div class="map-view">
+                    <iframe width="100%" height="100%" frameborder="0" style="border:0" src="https://www.openstreetmap.org/export/embed.html?bbox=95.3188,5.5482,95.3400,5.5600&layer=mapnik"></iframe>
+                </div>
+                <h2 id="form_title" style="text-align:center;">Pesan Layanan</h2>
+                <input type="text" id="nama" placeholder="Nama">
+                <input type="text" id="jemput" placeholder="Titik Jemput">
+                <input type="text" id="tujuan" placeholder="Titik Tujuan">
+                <select id="layanan_select">
+                    <option value="NisaRide">🛵 NisaRide</option>
+                    <option value="NisaFood">🍔 NisaFood</option>
+                    <option value="NisaSend">📦 NisaSend</option>
+                </select>
+                <button class="btn-primary" onclick="bukaPinModal('order')">PESAN SEKARANG</button>
+            </div>
+        </div>
+
+        <div id="page_struk" class="hidden" style="padding: 0 30px;">
+            <div class="card" style="border: 2px dashed #ccc; text-align: center;">
+                <h2>Berhasil! ✅</h2>
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <div id="struk_detail" style="text-align: left; line-height: 2.5; margin: 20px 0; border-top: 1px solid #eee; padding-top: 10px;"></div>
+                <button class="btn-primary" onclick="navTo('page_home')">TUTUP</button>
+            </div>
+        </div>
+
+        <div id="page_history" class="hidden" style="padding: 0 30px;"><h3 style="margin-bottom: 20px;">Riwayat Transaksi</h3><div id="history_list"></div></div>
+
+        <div id="page_profile" class="hidden" style="padding: 0 30px;">
+            <div class="card" style="text-align: center; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -20px; right: -20px; font-size: 80px; opacity: 0.1;">👤</div>
+                
+                <img src="profil1.jpeg" class="avatar-img" style="width: 100px; height: 100px; border-radius: 35px; margin-bottom: 15px;">
+                <h2 style="margin: 0;">Nisa Widia</h2>
+                <span style="background: var(--primary); color: white; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: bold;">ELITE MEMBER</span>
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 25px 0;">
+                
+                <div style="display: flex; justify-content: space-around; margin-bottom: 25px;">
+                    <div><b style="font-size: 18px;">124</b><br><small style="color: var(--text-sub)">Total Trip</small></div>
+                    <div><b style="font-size: 18px;">4.9</b><br><small style="color: var(--text-sub)">Rating</small></div>
+                    <div><b style="font-size: 18px;">8</b><br><small style="color: var(--text-sub)">Voucher</small></div>
+                </div>
+
+                <div style="text-align: left; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="theme-btn" onclick="showToast('⚙️ Menu Pengaturan segera hadir!')" style="width:100%; border:none; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+                        <span>⚙️ Pengaturan Akun</span><span>❯</span>
+                    </div>
+                    <div class="theme-btn" onclick="showToast('🏠 Membuka Daftar Alamat...')" style="width:100%; border:none; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+                        <span>🏠 Alamat Tersimpan</span><span>❯</span>
+                    </div>
+                    <div class="theme-btn" onclick="showToast('🛡️ Menghubungkan ke Pusat Bantuan')" style="width:100%; border:none; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+                        <span>🛡️ Pusat Bantuan</span><span>❯</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background:#ef4444; margin-top: 30px; padding: 15px; font-size: 14px;" onclick="bukaPinModal('reset')">RESET DATA APLIKASI</button>
+            </div>
+            <p style="text-align: center; font-size: 11px; color: var(--text-sub);">NisaRide v2.5.0 Premium Edition</p>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="navTo('page_home', this)">🏠<div>Home</div></div>
+            <div class="nav-item" onclick="navTo('page_order', this)">📍<div>Pesan</div></div>
+            <div class="nav-item" onclick="protectedNav('page_history', this)">📜<div>Riwayat</div></div>
+            <div class="nav-item" onclick="navTo('page_profile', this)">👤<div>Profil</div></div>
+        </nav>
+    </div>
+
+    <script>
+        let currentBalance = parseInt(localStorage.getItem('nisa_balance')) || 1250000;
+        let historyData = JSON.parse(localStorage.getItem('nisa_history')) || [];
+        let defaultPin = "1234";
+        let historyPin = "160107";
+        let currentInputPin = ""; 
+        let promoAktif = false;
+        let pendingAction = "";
+        let pendingType = ""; let pendingPrice = 0; let pendingTarget = "";
+
+        window.onload = () => { 
+            updateDisplay(); 
+            setTimeout(() => { document.getElementById('splash').classList.add('fade-out'); }, 2000); 
+        };
+
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+        function save() { localStorage.setItem('nisa_balance', currentBalance); localStorage.setItem('nisa_history', JSON.stringify(historyData)); }
+        function updateDisplay() { document.getElementById('display_balance').innerText = "Rp " + currentBalance.toLocaleString(); }
+        function showToast(msg) { let t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display='none', 2000); }
+
+        function navTo(pageId, el) {
+            const pages = ['page_home', 'page_order', 'page_history', 'page_struk', 'page_topup', 'page_profile', 'page_pulsa'];
+            pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            if(el) { document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); el.classList.add('active'); }
+            if(pageId === 'page_history') renderHistory();
+        }
+
+        function protectedNav(pageId, el) {
+            pendingAction = "nav_history";
+            bukaPinModal('history');
+            // Element nav disimpan sementara untuk diaktifkan jika pin benar
+            window.tempNavEl = el;
+        }
+
+        function pesanMakan(namaMenu, harga) { pendingType = "NisaFood: " + namaMenu; pendingPrice = harga; pendingTarget = "Lokasi User"; bukaPinModal('food'); }
+        function beliSesuatu(nama, harga, inputId) { let val = document.getElementById(inputId).value; if(!val) return showToast("Masukkan nomor HP!"); pendingType = nama; pendingPrice = harga; pendingTarget = val; bukaPinModal('pulsa'); }
+        function prosesTopUp() { let n = parseInt(document.getElementById('input_nominal').value); if(!n || n < 10000) return showToast("Min. Rp 10.000"); currentBalance += n; historyData.unshift({l: 'Top Up', t: 'Deposit', harga: n, type: 'plus', date: new Date().toLocaleString()}); save(); updateDisplay(); navTo('page_home'); }
+        function pakaiPromo() { promoAktif = true; showToast("🎟️ Promo Aktif!"); navTo('page_order'); }
+        function pilihLayanan(l) { document.getElementById('layanan_select').value = l; navTo('page_order'); }
+
+        function bukaPinModal(type) { 
+            pendingAction = type;
+            document.getElementById('pin_title').innerText = "Konfirmasi PIN";
+            document.getElementById('pin_msg').innerText = "Masukkan PIN NisaPay Anda";
+            
+            if(type === 'order') {
+                if(!document.getElementById('nama').value || !document.getElementById('tujuan').value) return showToast("Lengkapi data!");
+                pendingType = document.getElementById('layanan_select').value;
+                pendingPrice = 0; pendingTarget = document.getElementById('tujuan').value;
+            }
+
+            if(type === 'history' || type === 'reset') {
+                document.getElementById('pin_title').innerText = "Keamanan Tambahan";
+                document.getElementById('pin_msg').innerText = "Hanya orang yang tahu sandi saja yang bisa buka";
+            }
+
+            currentInputPin = ""; 
+            updatePinDots(); 
+            document.getElementById('pin_modal').style.display = 'flex'; 
+        }
+
+        function closePinModal() { document.getElementById('pin_modal').style.display = 'none'; }
+        
+        function inputPin(n) { 
+            let limit = (pendingAction === 'history' || pendingAction === 'reset') ? 6 : 4;
+            if(currentInputPin.length < limit) currentInputPin += n; 
+            updatePinDots(); 
+            if(currentInputPin.length === limit) setTimeout(cekPin, 300); 
+        }
+
+        function updatePinDots() {
+            let limit = (pendingAction === 'history' || pendingAction === 'reset') ? 6 : 4;
+            let dotsContainer = document.getElementById('pin-dots');
+            dotsContainer.innerHTML = "";
+            for(let i=0; i<limit; i++) {
+                let d = document.createElement('div');
+                d.className = i < currentInputPin.length ? "dot active" : "dot";
+                dotsContainer.appendChild(d);
+            }
+        }
+
+        function clearPin() { currentInputPin = ""; updatePinDots(); }
+
+        function cekPin() {
+            let targetPin = (pendingAction === 'history' || pendingAction === 'reset') ? historyPin : defaultPin;
+            
+            if(currentInputPin === targetPin) { 
+                closePinModal(); 
+                if(pendingAction === 'history') navTo('page_history', window.tempNavEl);
+                else if(pendingAction === 'reset') eksekusiReset();
+                else eksekusiTransaksi(); 
+            } 
+            else { 
+                showToast("❌ PIN Salah!"); 
+                clearPin(); 
+            }
+        }
+
+        function eksekusiTransaksi() {
+            let harga = pendingPrice || (Math.floor(Math.random() * 15) + 10) * 1000;
+            if(promoAktif && !pendingType.includes("Pulsa")) harga *= 0.3; 
+            if(currentBalance < harga) return showToast("Saldo kurang!");
+            currentBalance -= harga;
+            historyData.unshift({l: pendingType, t: pendingTarget, harga: harga, type: 'minus', date: new Date().toLocaleString()});
+            save(); updateDisplay();
+            document.getElementById('struk_detail').innerHTML = `<b>Layanan:</b> ${pendingType}<br><b>Tujuan:</b> ${pendingTarget}<br><b>Total:</b> Rp ${Math.floor(harga).toLocaleString()}`;
+            navTo('page_struk'); promoAktif = false;
+        }
+
+        function renderHistory() {
+            let c = document.getElementById('history_list');
+            c.innerHTML = historyData.length ? "" : "<p style='text-align:center'>Belum ada transaksi</p>";
+            historyData.forEach(i => {
+                let col = i.type === 'plus' ? '#10b981' : '#ef4444';
+                c.innerHTML += `<div class="card" style="margin-bottom:10px; display:flex; justify-content:space-between"><div><b>${i.l}</b><br><small>${i.date}</small></div><b style="color:${col}">${i.type === 'plus' ? '+' : '-'} Rp ${i.harga.toLocaleString()}</b></div>`;
+            });
+        }
+
+        function eksekusiReset() {
+            if(confirm("Hapus semua data?")) { localStorage.clear(); location.reload(); }
+        }
+    </script>
+</body>
+</html>
